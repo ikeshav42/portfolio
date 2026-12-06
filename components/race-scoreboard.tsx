@@ -39,7 +39,6 @@ export function RaceScoreboard({ scoreboard }: { scoreboard: Scoreboard }) {
                       return (
                         <li
                           key={p.driver}
-                          aria-label={`${p.driver}, ${pct(p.chance)}, ${p.hit ? "made" : "missed"} the podium`}
                           className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-sm ${
                             p.hit
                               ? "border-primary bg-primary font-medium text-primary-foreground"
@@ -47,10 +46,9 @@ export function RaceScoreboard({ scoreboard }: { scoreboard: Scoreboard }) {
                           }`}
                         >
                           <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                          <span aria-hidden="true">{p.driver}</span>
-                          <span aria-hidden="true" className="text-xs tabular-nums opacity-80">
-                            {pct(p.chance)}
-                          </span>
+                          <span>{p.driver}</span>
+                          <span className="text-xs tabular-nums opacity-80">{pct(p.chance)}</span>
+                          <span className="sr-only">, {p.hit ? "made" : "missed"} the podium</span>
                         </li>
                       );
                     })}
