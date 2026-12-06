@@ -10,6 +10,28 @@ export type CaseStudy = {
   /** Ordered steps drawn as the pipeline diagram. */
   stages: Stage[];
   table?: { caption: string; columns: string[]; rows: string[][]; highlightRow?: number; note?: string };
+  /** Race-by-race predictions scored against the real podium (replaces `table` when present). */
+  scoreboard?: {
+    heading: string;
+    intro?: string;
+    races: {
+      race: string;
+      date: string;
+      predicted: { driver: string; chance: number; hit: boolean }[];
+      actual: string[];
+      score: number;
+      baseline: number;
+      counted: boolean;
+      note?: string;
+    }[];
+    totals: { label: string; model: string; baseline: string; note?: string };
+  };
+  /** Titled groups of figures, shown after the pipeline and before the sections. */
+  figureGroups?: {
+    heading: string;
+    intro?: string;
+    images: { src: string; alt: string; caption: string; width: number; height: number }[];
+  }[];
   sections: { heading: string; points: string[] }[];
   images: { src: string; alt: string; caption: string; width: number; height: number }[];
 };
@@ -171,53 +193,197 @@ export const projects: Project[] = [
     slug: "f1-podium-predictions",
     name: "F1 Podium Predictions",
     description:
-      "Picks 2.19 of 3 podium drivers right per race, against 2.07 for “top 3 on the grid”. Predicts the podium of each 2026 Formula 1 race from qualifying results, recent form, practice pace and weather. For every race it tests 7 scikit-learn models on 43 past races, training on earlier races only, and keeps the best one. Each race has its own notebook and a public scorecard, misses included.",
-    technologies: ["Python", "scikit-learn", "XGBoost", "pandas", "OpenF1 API"],
-    badge: "Published on GitHub",
+      "Predicts the podium of every 2026 Formula 1 race after qualifying and publishes it before the race. In walk-forward backtests the chosen model beat \"top 3 on the grid\" (2.15 vs 2.04 podium drivers right per race, 46 races). Live, across 4 races, it tied the grid at 6 of 12, and every pick, misses included, is public.",
+    technologies: ["Python", "scikit-learn", "XGBoost", "pandas", "FastF1", "OpenF1 API", "matplotlib"],
+    badge: "Tracked live, 2026 season",
     links: [{ label: "GitHub", href: "https://github.com/ikeshav42/f1-podium-predictions" }],
     caseStudy: {
       summary:
-        "Before each 2026 race I predict the podium from the qualifying result and publish it. There is one notebook per race, so every prediction can be traced and checked against what happened.",
+        "After qualifying for each 2026 race I predict the podium and publish it before lights out, then score it against the result. The backtest said the model had a small edge over simply taking the top 3 on the grid. Five races later, this page shows what held up.",
       results: [
-        { value: "2.19 / 3", label: "Podium drivers right per race (best model)" },
-        { value: "2.07 / 3", label: "Baseline: top 3 on the grid" },
-        { value: "43", label: "Races in the walk-forward test" },
-        { value: "7", label: "Models compared" },
+        { value: "6 / 12", label: "Podium drivers right, live (4 races)" },
+        { value: "6 / 12", label: "Same races, top 3 on the grid" },
+        { value: "2.15 vs 2.04", label: "Backtest per race: model vs grid (46 races)" },
+        { value: "35", label: "Model setups re-tested before every race (7 models × 5 input sets)" },
       ],
       stages: [
-        { title: "Download", detail: "Race results from Jolpica through fastf1; weather and practice times from OpenF1" },
-        { title: "Build inputs", detail: "Grid position, form over the last 5 races, podium rate, team points, circuit history" },
-        { title: "Walk-forward test", detail: "7 models, each race predicted using earlier races only" },
-        { title: "Select", detail: "Keep the model with the most podium drivers right per race" },
-        { title: "Predict", detail: "Apply it to the new grid, with penalties added by hand" },
-        { title: "Publish", detail: "Notebook, podium card and a public scorecard" },
+        { title: "Download", detail: "Results from Jolpica via FastF1 (2022 onward); weather and practice times from OpenF1" },
+        { title: "Build inputs", detail: "Grid slot, last-5-race form and podium rate, team points, circuit history; only from earlier races" },
+        { title: "Walk-forward test", detail: "7 models × 5 input sets; each past race predicted using only the races before it" },
+        { title: "Select", detail: "Keep the setup with the most podium drivers right per race" },
+        { title: "Predict", detail: "Fit on all history and score the new grid; penalties entered by hand" },
+        { title: "Publish & score", detail: "Podium card before the race, scorecard and charts after it" },
       ],
-      table: {
-        caption: "Scorecard",
-        columns: ["Race", "Predicted podium", "Actual podium", "Right"],
-        rows: [
-          ["Mexico City (1 Nov)", "Russell, Verstappen, Hamilton", "Verstappen, Hamilton, Antonelli", "2 of 3"],
-          ["Brazil (8 Nov), first version", "Russell, Norris, Verstappen", "Norris, Verstappen, Hadjar", "2 of 3"],
-          ["Brazil (8 Nov), corrected version", "Russell, Norris, Leclerc", "Norris, Verstappen, Hadjar", "1 of 3"],
+      scoreboard: {
+        heading: "Race by race",
+        intro:
+          "Each pick as published, scored against the real podium. 'Grid' is the simplest rival: assume the top 3 qualifiers finish top 3.",
+        races: [
+          {
+            race: "Mexico City",
+            date: "1 Nov",
+            predicted: [
+              { driver: "Russell", chance: 0.73, hit: false },
+              { driver: "Verstappen", chance: 0.69, hit: true },
+              { driver: "Hamilton", chance: 0.69, hit: true },
+            ],
+            actual: ["Verstappen", "Hamilton", "Antonelli"],
+            score: 2,
+            baseline: 1,
+            counted: false,
+            note: "Re-run after the race using only pre-race data, so it doesn't count as a live pick.",
+          },
+          {
+            race: "Brazil",
+            date: "8 Nov",
+            predicted: [
+              { driver: "Russell", chance: 0.625, hit: false },
+              { driver: "Norris", chance: 0.617, hit: true },
+              { driver: "Verstappen", chance: 0.518, hit: true },
+            ],
+            actual: ["Norris", "Verstappen", "Hadjar"],
+            score: 2,
+            baseline: 1,
+            counted: true,
+            note: "Published before the race but missed Verstappen's grid penalty. The corrected run (Russell, Norris, Leclerc) would have scored 1/3.",
+          },
+          {
+            race: "Las Vegas",
+            date: "22 Nov",
+            predicted: [
+              { driver: "Verstappen", chance: 0.933, hit: true },
+              { driver: "Hadjar", chance: 0.62, hit: false },
+              { driver: "Russell", chance: 0.491, hit: false },
+            ],
+            actual: ["Verstappen", "Norris", "Piastri"],
+            score: 1,
+            baseline: 2,
+            counted: true,
+          },
+          {
+            race: "Qatar",
+            date: "29 Nov",
+            predicted: [
+              { driver: "Verstappen", chance: 0.815, hit: false },
+              { driver: "Antonelli", chance: 0.645, hit: true },
+              { driver: "Russell", chance: 0.564, hit: true },
+            ],
+            actual: ["Antonelli", "Russell", "Piastri"],
+            score: 2,
+            baseline: 2,
+            counted: true,
+          },
+          {
+            race: "Abu Dhabi",
+            date: "6 Dec",
+            predicted: [
+              { driver: "Antonelli", chance: 0.881, hit: true },
+              { driver: "Hadjar", chance: 0.663, hit: false },
+              { driver: "Russell", chance: 0.504, hit: false },
+            ],
+            actual: ["Verstappen", "Piastri", "Antonelli"],
+            score: 1,
+            baseline: 1,
+            counted: true,
+          },
         ],
-        note: "Mexico was re-run after the race using only pre-race data. The first Brazil version ignored grid penalties; the corrected run was committed during the race, so it is not a true pre-race prediction.",
+        totals: {
+          label: "Live total",
+          model: "6/12",
+          baseline: "6/12",
+          note: "Across 4 races the backtest edge (about +0.1 podium driver per race) is worth less than half a driver, too small to show. A full season of live picks is needed to tell.",
+        },
       },
+      figureGroups: [
+        {
+          heading: "What gets published",
+          intro:
+            "A podium card goes out after qualifying; after the race, every pick is checked against where the driver started and finished.",
+          images: [
+            {
+              src: "/images/projects/f1-abu-dhabi-prediction.webp",
+              alt: "Predicted Abu Dhabi GP 2026 podium: Antonelli 88%, Hadjar 66%, Russell 50% chance of a top-3 finish.",
+              caption: "The card published after Abu Dhabi qualifying.",
+              width: 1080,
+              height: 1080,
+            },
+            {
+              src: "/images/projects/f1-qatar-picks-slope.webp",
+              alt: "Slope chart of Qatar GP 2026 start vs finish positions. Picks Antonelli (2nd to 1st) and Russell (1st to 2nd) made the podium; pick Verstappen climbed from 6th to 4th.",
+              caption: "Qatar: 2 of 3 right; Verstappen missed by one place.",
+              width: 1080,
+              height: 1080,
+            },
+          ],
+        },
+        {
+          heading: "What the model sees",
+          intro:
+            "Grid position does most of the work. Recent form is the main extra signal, and it is strongest when the two disagree.",
+          images: [
+            {
+              src: "/images/projects/f1-brazil-start-vs-form.webp",
+              alt: "Bar chart for Brazil GP 2026 comparing each driver's starting position with their usual level over the last 5 races; Verstappen started 22nd but was in the best form of anyone (+21).",
+              caption: "Brazil: Verstappen started last with the best recent form.",
+              width: 1080,
+              height: 1080,
+            },
+            {
+              src: "/images/projects/f1-brazil-verstappen-laps.webp",
+              alt: "Line chart of Verstappen's race position at Brazil GP 2026, from 21st on lap 1 to 2nd at the finish.",
+              caption:
+                "He finished 2nd. Drivers starting 12th or worse made the podium only 4 times in 413 starts since 2022, so the model rarely backs it.",
+              width: 1080,
+              height: 1080,
+            },
+          ],
+        },
+        {
+          heading: "Why podiums are hard to call",
+          intro: "Strategy, crashes and recovery drives move drivers a long way from their grid slot.",
+          images: [
+            {
+              src: "/images/projects/f1-vegas-places-gained.webp",
+              alt: "Bar chart of places gained and lost at the Las Vegas GP 2026. Piastri gained 14 places to finish 3rd; Hadjar lost 11 and Russell 7.",
+              caption: "Las Vegas: Piastri's +14 took a podium no grid-based pick would include.",
+              width: 1080,
+              height: 1080,
+            },
+            {
+              src: "/images/projects/f1-abu-dhabi-race.webp",
+              alt: "Lap chart of the Abu Dhabi GP 2026 front runners. Pole-sitter Hadjar fell to 8th; Verstappen pitted early on lap 14 and passed Piastri for the lead on lap 57.",
+              caption: "Abu Dhabi: an early stop won it for Verstappen, while pick Hadjar fell from pole to 8th.",
+              width: 1080,
+              height: 1080,
+            },
+          ],
+        },
+      ],
       sections: [
         {
-          heading: "What I found",
+          heading: "What I learned",
           points: [
-            "The edge over the grid rule is small (2.19 against 2.07) and I would not call it proven.",
-            "The models mostly agree with the grid, then move a few drivers up or down based on recent form.",
-            "Practice pace and how wet qualifying was did not help. Recent form without the grid was clearly worse.",
+            "A backtest edge is not a live edge yet. +0.11 podium drivers per race is real over 46 races, but invisible over 4, so the live tie with the grid is what chance alone would predict.",
+            "The grid is a strong baseline. Most podium finishers start near the front, and every model setup has to beat that simple rule before it earns a place.",
+            "Data errors cost more than model choice. The first Brazil run missed Verstappen's back-of-grid start, so penalties are now a required input in the race template.",
+            "Model rankings shift race to race (gradient boosting, then a decision tree by Abu Dhabi), a sign the setups are close and the choice shouldn't be over-read.",
           ],
         },
         {
           heading: "Limitations",
           points: [
-            "Penalties are entered by hand from news and race control messages.",
-            "The race-day weather forecast is not an input.",
-            "With about 43 test races, small differences between models are mostly luck.",
-            "Drivers starting far back with strong recent form are where the models disagree most.",
+            "Probabilities are raw model outputs, not calibrated. For Abu Dhabi the model's log loss (0.213) was slightly worse than grid-slot history alone (0.212).",
+            "The setup is chosen on the same walk-forward test it is scored on, so the backtest figure is mildly optimistic.",
+            "Runs are manual notebooks with penalties typed in by hand; the Abu Dhabi run used cached data after the results API rate-limited requests.",
+            "Five races is a small sample, and Mexico was re-run after the race.",
+          ],
+        },
+        {
+          heading: "Next season",
+          points: [
+            "Calibrate probabilities and report Brier score alongside hits.",
+            "Automate the run after qualifying with GitHub Actions, with tests on the feature pipeline.",
+            "Score a full season of live picks against the grid baseline.",
           ],
         },
       ],

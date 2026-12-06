@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, ExternalLink } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PipelineDiagram } from "@/components/pipeline-diagram";
+import { RaceScoreboard } from "@/components/race-scoreboard";
 import { caseStudyProjects } from "@/lib/projects";
 
 export const dynamicParams = false;
@@ -74,12 +75,14 @@ export default async function ProjectPage({ params }: Props) {
         </dl>
       </section>
 
+      {caseStudy.scoreboard && <RaceScoreboard scoreboard={caseStudy.scoreboard} />}
+
       <section className="mt-12">
         <h2 className="mb-6 text-2xl font-semibold">How it works</h2>
         <PipelineDiagram stages={caseStudy.stages} />
       </section>
 
-      {caseStudy.table && (
+      {caseStudy.table && !caseStudy.scoreboard && (
         <section className="mt-12">
           <h2 className="mb-4 text-2xl font-semibold">Results</h2>
           <div className="overflow-x-auto rounded-lg border">
@@ -120,7 +123,43 @@ export default async function ProjectPage({ params }: Props) {
         </section>
       )}
 
-      <div className="mt-12 grid gap-10 md:grid-cols-2">
+      {caseStudy.figureGroups?.map((group) => (
+        <section key={group.heading} className="mt-12">
+          <h3 className="text-xl font-semibold">{group.heading}</h3>
+          {group.intro && <p className="mt-2 max-w-3xl text-muted-foreground">{group.intro}</p>}
+          <div className="mt-5 grid items-start gap-6 md:grid-cols-2">
+            {group.images.map((img) => (
+              <figure key={img.src} className="reveal">
+                <a
+                  href={img.src}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title="Open full-size image in a new tab"
+                  className="group relative block overflow-hidden rounded-lg border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  <Image
+                    src={img.src}
+                    alt={img.alt}
+                    width={img.width}
+                    height={img.height}
+                    loading="lazy"
+                    unoptimized
+                    className="h-auto w-full"
+                  />
+                  <span className="pointer-events-none absolute right-2 top-2 inline-flex items-center gap-1 rounded-full bg-background/90 px-2.5 py-1 text-xs font-medium text-foreground opacity-0 shadow-sm transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
+                    Open full size <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                  </span>
+                </a>
+                <figcaption className="mt-2 text-sm text-muted-foreground">{img.caption}</figcaption>
+              </figure>
+            ))}
+          </div>
+        </section>
+      ))}
+
+      <div
+        className={`mt-12 grid gap-10 md:grid-cols-2 ${caseStudy.sections.length === 3 ? "lg:grid-cols-3" : ""}`}
+      >
         {caseStudy.sections.map((s) => (
           <section key={s.heading}>
             <h2 className="mb-4 text-2xl font-semibold">{s.heading}</h2>
