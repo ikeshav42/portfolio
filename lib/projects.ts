@@ -193,13 +193,13 @@ export const projects: Project[] = [
     slug: "f1-podium-predictions",
     name: "F1 Podium Predictions",
     description:
-      "Predicts the podium of every 2026 Formula 1 race after qualifying and publishes it before the race. In walk-forward backtests the chosen model beat \"top 3 on the grid\" (2.15 vs 2.04 podium drivers right per race, 46 races). Live, across 4 races, it tied the grid at 6 of 12, and every pick, misses included, is public.",
+      "Predicts the podium of every 2026 Formula 1 race after qualifying and commits it to a public repo before the race. In walk-forward backtests the chosen model beat \"top 3 on the grid\" (2.15 vs 2.04 podium drivers right per race, 46 races). Live, across 4 races, it tied the grid at 6 of 12, and every pick, misses included, is public.",
     technologies: ["Python", "scikit-learn", "XGBoost", "pandas", "FastF1", "OpenF1 API", "matplotlib"],
     badge: "Tracked live, 2026 season",
     links: [{ label: "GitHub", href: "https://github.com/ikeshav42/f1-podium-predictions" }],
     caseStudy: {
       summary:
-        "After qualifying for each 2026 race I predict the podium and publish it before lights out, then score it against the result. The backtest said the model had a small edge over simply taking the top 3 on the grid. Five races later, this page shows what held up.",
+        "After qualifying for each 2026 race I predict the podium and commit it to the public repo before lights out, then score it against the result. The backtest said the model had a small edge over simply taking the top 3 on the grid. Five races in, here's what held up.",
       results: [
         { value: "6 / 12", label: "Podium drivers right, live (4 races)" },
         { value: "6 / 12", label: "Same races, top 3 on the grid" },
@@ -212,7 +212,7 @@ export const projects: Project[] = [
         { title: "Walk-forward test", detail: "7 models × 5 input sets; each past race predicted using only the races before it" },
         { title: "Select", detail: "Keep the setup with the most podium drivers right per race" },
         { title: "Predict", detail: "Fit on all history and score the new grid; penalties entered by hand" },
-        { title: "Publish & score", detail: "Podium card before the race, scorecard and charts after it" },
+        { title: "Publish & score", detail: "Picks committed to the repo before the race; scorecard and charts after it" },
       ],
       scoreboard: {
         heading: "Race by race",
@@ -285,6 +285,7 @@ export const projects: Project[] = [
             score: 1,
             baseline: 1,
             counted: true,
+            note: "Russell and Verstappen were tied at 50%. I took Russell on the better grid slot, and Verstappen won. Norris's post-race penalty moved Russell to 4th and Norris to 5th, which didn't change the podium.",
           },
         ],
         totals: {
@@ -296,20 +297,20 @@ export const projects: Project[] = [
       },
       figureGroups: [
         {
-          heading: "What gets published",
+          heading: "What each race produces",
           intro:
-            "A podium card goes out after qualifying; after the race, every pick is checked against where the driver started and finished.",
+            "A podium card after qualifying; after the race, every pick is checked against the real podium.",
           images: [
             {
               src: "/images/projects/f1-abu-dhabi-prediction.webp",
               alt: "Predicted Abu Dhabi GP 2026 podium: Antonelli 88%, Hadjar 66%, Russell 50% chance of a top-3 finish.",
-              caption: "The card published after Abu Dhabi qualifying.",
+              caption: "The card made after Abu Dhabi qualifying.",
               width: 1080,
               height: 1080,
             },
             {
-              src: "/images/projects/f1-qatar-picks-slope.webp",
-              alt: "Slope chart of Qatar GP 2026 start vs finish positions. Picks Antonelli (2nd to 1st) and Russell (1st to 2nd) made the podium; pick Verstappen climbed from 6th to 4th.",
+              src: "/images/projects/f1-qatar-prediction-vs-result.webp",
+              alt: "Qatar GP 2026, prediction vs result. Predicted podium: Verstappen, Antonelli, Russell. Actual podium: Antonelli, Russell, Piastri. Antonelli and Russell were right; Verstappen finished 4th.",
               caption: "Qatar: 2 of 3 right; Verstappen missed by one place.",
               width: 1080,
               height: 1080,
@@ -332,7 +333,7 @@ export const projects: Project[] = [
               src: "/images/projects/f1-brazil-verstappen-laps.webp",
               alt: "Line chart of Verstappen's race position at Brazil GP 2026, from 21st on lap 1 to 2nd at the finish.",
               caption:
-                "He finished 2nd. Drivers starting 12th or worse made the podium only 4 times in 413 starts since 2022, so the model rarely backs it.",
+                "He finished 2nd. Before this race, drivers starting 12th or worse had made the podium only 4 times in 424 starts since 2022, so the model rarely backs it.",
               width: 1080,
               height: 1080,
             },
@@ -340,7 +341,7 @@ export const projects: Project[] = [
         },
         {
           heading: "Why podiums are hard to call",
-          intro: "Strategy, crashes and recovery drives move drivers a long way from their grid slot.",
+          intro: "Crashes, breakages and recovery drives move drivers a long way from their grid slot.",
           images: [
             {
               src: "/images/projects/f1-vegas-places-gained.webp",
@@ -350,9 +351,9 @@ export const projects: Project[] = [
               height: 1080,
             },
             {
-              src: "/images/projects/f1-abu-dhabi-race.webp",
-              alt: "Lap chart of the Abu Dhabi GP 2026 front runners. Pole-sitter Hadjar fell to 8th; Verstappen pitted early on lap 14 and passed Piastri for the lead on lap 57.",
-              caption: "Abu Dhabi: an early stop won it for Verstappen, while pick Hadjar fell from pole to 8th.",
+              src: "/images/projects/f1-vegas-podium.webp",
+              alt: "Las Vegas GP 2026 podium: Verstappen 1st from P1, Norris 2nd from P3, Piastri 3rd from P17, a climb of 14 places.",
+              caption: "Same race: Piastri took 3rd from 17th on the grid. The model gave him a 3% chance.",
               width: 1080,
               height: 1080,
             },
@@ -363,7 +364,7 @@ export const projects: Project[] = [
         {
           heading: "What I learned",
           points: [
-            "A backtest edge is not a live edge yet. +0.11 podium drivers per race is real over 46 races, but invisible over 4, so the live tie with the grid is what chance alone would predict.",
+            "A backtest edge is not a live edge yet. +0.11 podium drivers per race shows up in the backtest over 46 races, but is invisible over 4, so the live tie with the grid is what chance alone would predict.",
             "The grid is a strong baseline. Most podium finishers start near the front, and every model setup has to beat that simple rule before it earns a place.",
             "Data errors cost more than model choice. The first Brazil run missed Verstappen's back-of-grid start, so penalties are now a required input in the race template.",
             "Model rankings shift race to race (gradient boosting, then a decision tree by Abu Dhabi), a sign the setups are close and the choice shouldn't be over-read.",
