@@ -412,12 +412,68 @@ export const projects: Project[] = [
   },
   {
     slug: "label-efficiency-satellite-imagery",
-    name: "Label-Efficiency Study on Satellite Imagery",
+    name: "What Does Supervision Buy? Clustering vs Few-Shot Probing on Satellite Imagery",
+    subtitle: "Research paper · with Megha Dalsania",
     description:
-      "Comparing three pretrained vision backbones (ResNet-50, CLIP, DINOv2) as frozen feature extractors on EuroSAT, measuring how classification accuracy scales with labels-per-class to find where a trained probe overtakes zero-shot transfer. Pipeline validated end-to-end at reduced scale.",
-    technologies: ["Python", "ML", "Neural Nets", "Data Analysis"],
-    badge: "In Progress",
+      "Clustering frozen image features with zero training labels reached 56–64% accuracy on EuroSAT (10% chance) and 49–65% on RESISC45 (2.2% chance), recovering 54–73% of the gap to a fully supervised probe. Compared k-means against logistic-regression probes trained on 1 to 256 labels per class, using frozen ResNet-50, CLIP and DINOv2 features. A one-shot probe was less accurate than clustering for every backbone on both datasets, and the backbone ranking flipped between datasets.",
+    technologies: ["Python", "PyTorch", "scikit-learn", "Hugging Face", "CLIP", "DINOv2", "Clustering"],
+    badge: "Completed",
     links: [],
+    caseStudy: {
+      summary:
+        "What does supervision add when the backbone is frozen? We separated structure (how images are arranged in feature space, which pretraining supplies) from naming (mapping a region of that space to a class, which labels buy), and compared label-free clustering with few-shot linear probes on two satellite-imagery benchmarks. Research paper co-authored with Megha Dalsania at UT Arlington.",
+      results: [
+        { value: "54–73%", label: "Gap to the supervised ceiling recovered with zero training labels" },
+        { value: "6 of 6", label: "Backbone–dataset pairs where a one-shot probe lost to clustering" },
+        { value: "2–8", label: "Labels per class a probe needed to beat clustering" },
+        { value: "3 × 2", label: "Backbones × datasets compared" },
+      ],
+      stages: [
+        { title: "Split", detail: "EuroSAT (27,000 images, 10 classes) and RESISC45 (31,500, 45 classes), one fixed 80/20 split each" },
+        { title: "Extract features", detail: "One frozen pass per backbone: ResNet-50, CLIP ViT-B/32, DINOv2 ViT-B/14; features normalized and cached" },
+        { title: "Cluster", detail: "k-means with one cluster per class, matched to classes with the Hungarian algorithm" },
+        { title: "Probe", detail: "Logistic-regression probes on 1 to 256 labels per class, 5 seeds each, plus the full training split" },
+        { title: "Zero-shot", detail: "CLIP text prompts as a second label-free reference, across ten templates" },
+        { title: "Analyze", detail: "Labels needed to beat clustering, gap recovered, accuracy per label, regularization and replication checks" },
+      ],
+      table: {
+        caption:
+          "Top-1 accuracy (%) by labeled examples per class. Column 0 is k-means clustering with no training labels; All uses the full training split.",
+        columns: ["Dataset · backbone", "0", "1", "16", "256", "All"],
+        rows: [
+          ["EuroSAT · ResNet-50", "63.96", "55.30", "82.75", "91.96", "95.17"],
+          ["EuroSAT · CLIP ViT-B/32", "63.11", "46.15", "73.97", "86.29", "91.83"],
+          ["EuroSAT · DINOv2 ViT-B/14", "56.11", "55.20", "82.07", "91.77", "95.37"],
+          ["RESISC45 · CLIP ViT-B/32", "65.27", "49.88", "77.45", "86.90", "88.70"],
+          ["RESISC45 · DINOv2 ViT-B/14", "57.25", "46.74", "77.25", "86.88", "88.79"],
+          ["RESISC45 · ResNet-50", "49.43", "36.95", "68.30", "82.61", "85.37"],
+        ],
+        note: "Zero-shot CLIP with text prompts scored 46.04% on EuroSAT and 54.06% on RESISC45. Chance is 10% and 2.2%.",
+      },
+      sections: [
+        {
+          heading: "What we found",
+          points: [
+            "Structure carries most of the result: clustering with no training labels recovered 54.0–64.9% of the chance-to-ceiling gap on EuroSAT and 56.8–72.9% on RESISC45.",
+            "The first labels cost accuracy. A one-shot probe was below clustering for all six backbone–dataset pairs, and probes needed 2 to 8 labels per class to pass it.",
+            "After the steepest stretch, each extra label bought almost nothing: accuracy gained per label fell roughly 1,600 to 6,200 times by the full training split.",
+            "CLIP's image embeddings, clustered and named by an oracle, beat its best text prompt on both datasets, which places its zero-shot weakness in naming classes from text rather than in the visual features.",
+            "Highway failed outright under clustering (0% recall for two backbones) yet reached over 91% for the same two with the full training split, so the information was in the features.",
+          ],
+        },
+        {
+          heading: "Negative results and limitations",
+          points: [
+            "The backbone ranking was not stable: ResNet-50 clustered best on EuroSAT and worst on RESISC45, and DINOv2 and ResNet-50 swapped places in 3 of 15 regularization settings.",
+            "Choosing which images to label from the clusters lost to random selection in 14 of 15 settings.",
+            "The default probe regularization was suboptimal in every setting swept, so the label counts above depend on it.",
+            "“Zero labels” means zero training labels: k-means sees the test features, and matching clusters to classes uses test labels, so it is an upper bound on a label-free method.",
+            "All results use one train/test split, and both datasets are overhead satellite imagery.",
+          ],
+        },
+      ],
+      images: [],
+    },
   },
 ];
 
