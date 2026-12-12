@@ -1,3 +1,5 @@
+import type { ResultsChartData } from "@/components/results-chart";
+
 export type ProjectLink = { label: string; href: string };
 
 export type Stage = { title: string; detail: string };
@@ -9,6 +11,8 @@ export type CaseStudy = {
   results: { value: string; label: string }[];
   /** Ordered steps drawn as the pipeline diagram. */
   stages: Stage[];
+  /** Line chart drawn from the paper's numbers, shown above the results table. */
+  chart?: ResultsChartData;
   table?: { caption: string; columns: string[]; rows: string[][]; highlightRow?: number; note?: string };
   /** Race-by-race predictions scored against the real podium (replaces `table` when present). */
   scoreboard?: {
@@ -436,6 +440,41 @@ export const projects: Project[] = [
         { title: "Zero-shot", detail: "CLIP text prompts as a second label-free reference, across ten templates" },
         { title: "Analyze", detail: "Labels needed to beat clustering, gap recovered, accuracy per label, regularization and replication checks" },
       ],
+      chart: {
+        heading: "Accuracy as labels are added",
+        intro:
+          "The leftmost point is k-means with no training labels. Every backbone drops at one label, then climbs past clustering within 2 to 8 labels per class. On EuroSAT, ResNet-50 and DINOv2 nearly overlap from 16 labels on; hover a column for exact values.",
+        xLabels: ["0", "1", "16", "256", "All"],
+        xTitle: "labeled examples per class",
+        yMin: 30,
+        yMax: 100,
+        yTicks: [40, 60, 80, 100],
+        series: ["ResNet-50", "CLIP ViT-B/32", "DINOv2 ViT-B/14"],
+        panels: [
+          {
+            title: "EuroSAT",
+            chanceNote: "10 classes · chance 10%",
+            values: [
+              [63.96, 55.3, 82.75, 91.96, 95.17],
+              [63.11, 46.15, 73.97, 86.29, 91.83],
+              [56.11, 55.2, 82.07, 91.77, 95.37],
+            ],
+            reference: { label: "zero-shot CLIP", value: 46.04 },
+          },
+          {
+            title: "RESISC45",
+            chanceNote: "45 classes · chance 2.2%",
+            values: [
+              [49.43, 36.95, 68.3, 82.61, 85.37],
+              [65.27, 49.88, 77.45, 86.9, 88.7],
+              [57.25, 46.74, 77.25, 86.88, 88.79],
+            ],
+            reference: { label: "zero-shot CLIP", value: 54.06 },
+          },
+        ],
+        caption:
+          "Top-1 accuracy on the test split; probe points are the mean of 5 seeds. Only the budgets the paper tabulates are plotted, spaced evenly rather than to scale. “All” is the full training split (21,600 and 25,200 images).",
+      },
       table: {
         caption:
           "Top-1 accuracy (%) by labeled examples per class. Column 0 is k-means clustering with no training labels; All uses the full training split.",
