@@ -10,7 +10,7 @@ export const activities: Activity[] = [
       "Built Odyssey: Ithaca Bound with a team of 3 over a weekend, a multiplayer road-trip game where an AI plans the route and arriving at each location clears a stage. I led the game logic.",
   },
   {
-    title: "Honeywell Smart City Hackathon Finalist (Top 20 in India, 2020):",
+    title: "Honeywell Smart City Hackathon Finalist (Top 20 in India, 2021):",
     description:
       "Prototyped an assistive smart-city product solution engineered to improve urban accessibility for people with disabilities.",
   },
