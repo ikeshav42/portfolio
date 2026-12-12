@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, ExternalLink } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PipelineDiagram } from "@/components/pipeline-diagram";
+import { ResultsChart } from "@/components/results-chart";
 import { RaceScoreboard } from "@/components/race-scoreboard";
 import { caseStudyProjects } from "@/lib/projects";
 
@@ -81,6 +82,8 @@ export default async function ProjectPage({ params }: Props) {
         <h2 className="mb-6 text-2xl font-semibold">How it works</h2>
         <PipelineDiagram stages={caseStudy.stages} />
       </section>
+
+      {caseStudy.chart && <ResultsChart data={caseStudy.chart} />}
 
       {caseStudy.table && !caseStudy.scoreboard && (
         <section className="mt-12">
