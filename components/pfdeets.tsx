@@ -160,7 +160,7 @@ const PortfolioDetails = () => {
           {[
             {
               category: "Languages & Querying",
-              skills: ["Python", "SQL (CTEs, Window Functions)", "JavaScript", "TypeScript", "Bash"],
+              skills: ["Python", "SQL (CTEs, Window Functions)", "JavaScript", "TypeScript"],
             },
             {
               category: "Data Systems, Warehousing & BI",
@@ -190,7 +190,6 @@ const PortfolioDetails = () => {
                 "Git",
                 "Linux",
                 "Docker",
-                "React / Next.js",
               ],
             },
             {
