@@ -1,13 +1,15 @@
 import Link from "next/link";
-import { User, GraduationCap, Code, Briefcase, FlaskConical, ExternalLink, Award, LayoutDashboard, ArrowRight } from "lucide-react";
+import { User, GraduationCap, Code, Briefcase, FlaskConical, Award, LayoutDashboard, ArrowRight } from "lucide-react";
 import { projects } from "@/lib/projects";
 import { education } from "@/lib/education";
 import { experience } from "@/lib/experience";
 import { activities } from "@/lib/activities";
-import { Button } from "@/components/ui/button";
 import { dashboards } from "@/lib/dashboards";
-import { ExpandableText } from "@/components/expandable-text";
+import { Button } from "@/components/ui/button";
+import { ProjectCard } from "@/components/project-card";
 import { DashboardList } from "@/components/dashboard-list";
+
+const featuredProjects = projects.filter((p) => p.featured);
 
 const MAX_DASHBOARDS = 3;
 const ALL_DASHBOARDS_URL = "https://github.com/ikeshav42/bi-dashboards";
@@ -83,75 +85,16 @@ const PortfolioDetails = () => {
         </div>
 
         <div className="space-y-4">
-          {projects.map((project) => (
-            <div key={project.name} className="reveal group border-b pb-4 last:border-b-0">
-              <div className="flex items-start justify-between gap-2 flex-wrap mb-1">
-                <div>
-                  <h3 className="font-semibold text-lg">
-                    {project.caseStudy ? (
-                      <Link
-                        href={`/projects/${project.slug}`}
-                        className="rounded-sm underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-                      >
-                        {project.name}
-                      </Link>
-                    ) : (
-                      project.name
-                    )}
-                  </h3>
-                  {project.subtitle && (
-                    <p className="text-sm text-muted-foreground">{project.subtitle}</p>
-                  )}
-                </div>
-                {project.badge && (
-                  <span
-                    className={`inline-flex items-center gap-1.5 text-xs font-medium rounded-full px-2 py-1 whitespace-nowrap ${
-                      project.badge === "In Progress"
-                        ? "text-amber-600 dark:text-amber-400 bg-amber-500/10"
-                        : "text-green-600 dark:text-green-400 bg-green-500/10"
-                    }`}
-                  >
-                    <span
-                      className={`w-1.5 h-1.5 rounded-full ${
-                        project.badge === "In Progress" ? "bg-amber-500" : "bg-green-500"
-                      }`}
-                    />
-                    {project.badge}
-                  </span>
-                )}
-              </div>
-              <ExpandableText text={project.description} className="text-muted-foreground mt-1" />
-              <div className="flex flex-wrap gap-2 mt-2">
-                {project.technologies.map((tech) => (
-                  <span
-                    key={tech}
-                    className="bg-secondary text-secondary-foreground rounded-full px-2 py-1 text-xs"
-                  >
-                    {tech}
-                  </span>
-                ))}
-              </div>
-              {(project.links.length > 0 || project.caseStudy) && (
-                <div className="flex flex-wrap gap-2 mt-3">
-                  {project.caseStudy && (
-                    <Button size="sm" variant="outline" className="rounded-full" asChild>
-                      <Link href={`/projects/${project.slug}`}>
-                        Case study <ArrowRight className="w-3 h-3 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" />
-                      </Link>
-                    </Button>
-                  )}
-                  {project.links.map((l) => (
-                    <Button key={l.label} size="sm" className="rounded-full" asChild>
-                      <a href={l.href} target="_blank" rel="noopener noreferrer">
-                        {l.label} <ExternalLink className="w-3 h-3" />
-                      </a>
-                    </Button>
-                  ))}
-                </div>
-              )}
-            </div>
+          {featuredProjects.map((project) => (
+            <ProjectCard key={project.slug} project={project} compact />
           ))}
         </div>
+        <Button variant="outline" className="group mt-4 h-12 w-full text-base font-semibold" asChild>
+          <Link href="/projects">
+            See all {projects.length} projects{" "}
+            <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1 motion-reduce:transition-none" />
+          </Link>
+        </Button>
       </section>
 
       {/* BI Dashboards Section */}
@@ -213,7 +156,7 @@ const PortfolioDetails = () => {
           <h2 className="text-2xl font-semibold">Technical Skills</h2>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-4">
+        <dl className="space-y-3">
           {[
             {
               category: "Languages & Querying",
@@ -241,7 +184,6 @@ const PortfolioDetails = () => {
                 "ETL/ELT Pipelines",
                 "Medallion Architecture",
                 "Data Cleaning & Deduplication",
-                "Dimensional Modeling (in progress)",
                 "REST APIs",
               ],
             },
@@ -250,7 +192,6 @@ const PortfolioDetails = () => {
               skills: [
                 "Scikit-learn",
                 "Feature Engineering",
-                "PyTorch (foundational)",
                 "Git",
                 "Linux",
                 "Docker",
@@ -268,20 +209,11 @@ const PortfolioDetails = () => {
             },
           ].map(({ category, skills }) => (
             <div key={category} className="reveal">
-              <p className="text-sm font-semibold text-muted-foreground mb-1">{category}</p>
-              <div className="flex flex-wrap gap-2">
-                {skills.map((skill) => (
-                  <span
-                    key={skill}
-                    className="bg-secondary text-secondary-foreground rounded-full px-3 py-1 text-sm"
-                  >
-                    {skill}
-                  </span>
-                ))}
-              </div>
+              <dt className="font-semibold">{category}</dt>
+              <dd className="text-muted-foreground">{skills.join(", ")}</dd>
             </div>
           ))}
-        </div>
+        </dl>
       </section>
 
       {/* Leadership & Activities Section */}
@@ -295,6 +227,20 @@ const PortfolioDetails = () => {
             <li key={a.title}>
               <span className="font-medium text-foreground">{a.title}</span>{" "}
               {a.description}
+              {a.article && (
+                <>
+                  {" "}Articles include{" "}
+                  <a
+                    href={a.article.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="rounded-sm text-foreground underline underline-offset-4 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                  >
+                    {a.article.title}
+                  </a>
+                  .
+                </>
+              )}
             </li>
           ))}
         </ul>

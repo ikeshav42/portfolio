@@ -45,9 +45,17 @@ export type Project = {
   name: string;
   subtitle?: string;
   description: string;
+  /** One or two sentences for the home page; the full description shows on /projects. */
+  short?: string;
+  /** Shown on the home page. */
+  featured?: boolean;
+  /** Home-page image. `darkSrc` replaces it in dark mode. */
+  cover?: { src: string; width: number; height: number; darkSrc?: string };
   technologies: string[];
   badge: string;
   links: ProjectLink[];
+  /** Slug of another project to link to from this card. */
+  related?: string;
   caseStudy?: CaseStudy;
 };
 
@@ -57,6 +65,15 @@ export const projects: Project[] = [
     name: "Abnormal Move Prediction in S&P 500 Stocks",
     description:
       "Random Forest reached test AUC 0.72 (F1 0.31 at a 2% move threshold) predicting abnormal next-day price moves across 505 S&P 500 stocks. End-to-end ML pipeline over 619K+ daily OHLCV rows spanning 5 years, with 12 no-lookahead features engineered from price and volume history. Used strict time-based train/validation/test splits to prevent data leakage and tuned hyperparameters on validation F1 across four model families. Feature importance and L1 sparsification identified volatility and price-range features as the strongest signals.",
+    short:
+      "Predicts abnormal next-day price moves across 505 S&P 500 stocks. The Random Forest reached test AUC 0.72, on 619K+ daily rows with strict time-based splits to prevent leakage.",
+    featured: true,
+    cover: {
+      src: "/images/projects/thumb-sp500-light.webp",
+      darkSrc: "/images/projects/thumb-sp500-dark.webp",
+      width: 480,
+      height: 360,
+    },
     technologies: ["Python", "Pandas", "NumPy", "Scikit-learn", "Time-Series Validation", "Feature Engineering"],
     badge: "Published on GitHub",
     links: [{ label: "GitHub", href: "https://github.com/ikeshav42/sp500-abnormal-move-prediction" }],
@@ -131,6 +148,10 @@ export const projects: Project[] = [
     subtitle: "Chrome Extension",
     description:
       "Live Chrome extension that scans all variants on an Amazon product page and finds the lowest price across every condition: New, Like New, Very Good, Good, and Acceptable. Shipped v1.1 within 24 hours of launch, adding support for size-and-color variant grids and bundle listings. Designed the architecture first, then built it with Claude as a dev partner.",
+    short:
+      "Live Chrome extension that scans every variant on an Amazon product page and finds the lowest price across all five conditions, from New to Acceptable.",
+    featured: true,
+    cover: { src: "/images/projects/thumb-bestpick.webp", width: 480, height: 360 },
     technologies: ["JavaScript", "Chrome Extensions", "Manifest V3", "Async/Concurrency", "HTML Parsing"],
     badge: "Live on Chrome Web Store",
     links: [
@@ -198,9 +219,14 @@ export const projects: Project[] = [
     name: "F1 Podium Predictions",
     description:
       "Predicts the podium of every 2026 Formula 1 race after qualifying and commits it to a public repo before the race. In walk-forward backtests the chosen model beat \"top 3 on the grid\" (2.15 vs 2.04 podium drivers right per race, 46 races). Live, across 4 races, it tied the grid at 6 of 12, and every pick, misses included, is public.",
+    short:
+      "Predicts the podium of every 2026 Formula 1 race and commits it to a public repo before the start. Live, across 4 races, it tied \"top 3 on the grid\" at 6 of 12.",
+    featured: true,
+    cover: { src: "/images/projects/thumb-f1-podium.webp", width: 480, height: 360 },
     technologies: ["Python", "scikit-learn", "XGBoost", "pandas", "FastF1", "OpenF1 API", "matplotlib"],
     badge: "Tracked live, 2026 season",
     links: [{ label: "GitHub", href: "https://github.com/ikeshav42/f1-podium-predictions" }],
+    related: "f1-2026-season-analysis",
     caseStudy: {
       summary:
         "After qualifying for each 2026 race I predict the podium and commit it to the public repo before lights out, then score it against the result. The backtest said the model had a small edge over simply taking the top 3 on the grid. Five races in, here's what held up.",
@@ -394,6 +420,24 @@ export const projects: Project[] = [
       ],
       images: [],
     },
+  },
+  {
+    slug: "f1-2026-season-analysis",
+    name: "2026 F1 Season Analysis",
+    subtitle: "Data analysis, all 23 rounds",
+    description:
+      "I analysed the full 2026 Formula 1 season: race results, qualifying, race pace, pit stops and tyre strategy for all 23 rounds. Data comes from the OpenF1 and Jolpica APIs, fetched and cleaned with three short Python scripts, then analysed in one notebook with 10 charts. Four teams won all 23 races and took 89% of the constructor points. Pole won 15 of 23 races. Red Bull beat McLaren to third by one point after a post-race penalty. Verstappen scored 55 points in the first seven rounds and 178 in the last eight. I checked the numbers against both sources and fixed three mistakes in my first version.",
+    short:
+      "I analysed all 23 rounds of the 2026 Formula 1 season using data from OpenF1 and Jolpica. Four teams won every race, and pole won 15 of 23.",
+    featured: true,
+    cover: { src: "/images/projects/thumb-f1-season.webp", width: 480, height: 360 },
+    technologies: ["Python", "pandas", "matplotlib", "Jupyter", "REST APIs", "OpenF1", "Jolpica"],
+    badge: "Published on GitHub",
+    links: [
+      { label: "Article", href: "https://medium.com/@ikeshav42/23-races-one-dataset-what-the-numbers-say-about-the-2026-f1-season-0fd67f4147e4" },
+      { label: "GitHub", href: "https://github.com/ikeshav42/f1-2026-season" },
+    ],
+    related: "f1-podium-predictions",
   },
   {
     slug: "odyssey",
