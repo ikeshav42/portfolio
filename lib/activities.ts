@@ -1,6 +1,7 @@
 export type Activity = {
   title: string;
   description: string;
+  article?: { title: string; href: string };
 };
 
 export const activities: Activity[] = [
@@ -28,5 +29,9 @@ export const activities: Activity[] = [
     title: "Technical Writing:",
     description:
       "Publish technical guides and breakdowns on Medium (@ikeshav42) covering data engineering workflows, Python tooling, and analytical concepts.",
+    article: {
+      title: "23 races: what the numbers say about the 2026 F1 season",
+      href: "https://medium.com/@ikeshav42/23-races-one-dataset-what-the-numbers-say-about-the-2026-f1-season-0fd67f4147e4",
+    },
   },
 ];
