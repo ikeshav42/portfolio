@@ -11,7 +11,7 @@ export type CaseStudy = {
   results: { value: string; label: string }[];
   /** Ordered steps drawn as the pipeline diagram. */
   stages: Stage[];
-  /** Line chart drawn from the paper's numbers, shown above the results table. */
+  /** Line chart drawn from the report's numbers, shown above the results table. */
   chart?: ResultsChartData;
   table?: { caption: string; columns: string[]; rows: string[][]; highlightRow?: number; note?: string };
   /** Race-by-race predictions scored against the real podium (replaces `table` when present). */
@@ -461,7 +461,7 @@ export const projects: Project[] = [
   {
     slug: "label-efficiency-satellite-imagery",
     name: "What Does Supervision Buy? Clustering vs Few-Shot Probing on Satellite Imagery",
-    subtitle: "Research paper · with Megha Dalsania",
+    subtitle: "Course project · UT Arlington",
     description:
       "Clustering frozen image features with zero training labels reached 56–64% accuracy on EuroSAT (10% chance) and 49–65% on RESISC45 (2.2% chance), recovering 54–73% of the gap to a fully supervised probe. Compared k-means against logistic-regression probes trained on 1 to 256 labels per class, using frozen ResNet-50, CLIP and DINOv2 features. A one-shot probe was less accurate than clustering for every backbone on both datasets, and the backbone ranking flipped between datasets.",
     technologies: ["Python", "PyTorch", "scikit-learn", "Hugging Face", "CLIP", "DINOv2", "Clustering"],
@@ -469,7 +469,7 @@ export const projects: Project[] = [
     links: [],
     caseStudy: {
       summary:
-        "What does supervision add when the backbone is frozen? We separated structure (how images are arranged in feature space, which pretraining supplies) from naming (mapping a region of that space to a class, which labels buy), and compared label-free clustering with few-shot linear probes on two satellite-imagery benchmarks. Research paper co-authored with Megha Dalsania at UT Arlington.",
+        "What does supervision add when the backbone is frozen? The study separated structure (how images are arranged in feature space, which pretraining supplies) from naming (mapping a region of that space to a class, which labels buy), and compared label-free clustering with few-shot linear probes on two satellite-imagery benchmarks. A UT Arlington course project, written up in research-paper format.",
       results: [
         { value: "54–73%", label: "Gap to the supervised ceiling recovered with zero training labels" },
         { value: "6 of 6", label: "Backbone–dataset pairs where a one-shot probe lost to clustering" },
@@ -517,7 +517,7 @@ export const projects: Project[] = [
           },
         ],
         caption:
-          "Top-1 accuracy on the test split; probe points are the mean of 5 seeds. Only the budgets the paper tabulates are plotted, spaced evenly rather than to scale. “All” is the full training split (21,600 and 25,200 images).",
+          "Top-1 accuracy on the test split; probe points are the mean of 5 seeds. Only the budgets the report tabulates are plotted, spaced evenly rather than to scale. “All” is the full training split (21,600 and 25,200 images).",
       },
       table: {
         caption:
@@ -535,7 +535,7 @@ export const projects: Project[] = [
       },
       sections: [
         {
-          heading: "What we found",
+          heading: "Findings",
           points: [
             "Structure carries most of the result: clustering with no training labels recovered 54.0–64.9% of the chance-to-ceiling gap on EuroSAT and 56.8–72.9% on RESISC45.",
             "The first labels cost accuracy. A one-shot probe was below clustering for all six backbone–dataset pairs, and probes needed 2 to 8 labels per class to pass it.",
