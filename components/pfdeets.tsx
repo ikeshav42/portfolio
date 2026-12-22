@@ -165,13 +165,9 @@ const PortfolioDetails = () => {
             {
               category: "Data Systems, Warehousing & BI",
               skills: [
-                "Google Cloud Platform",
-                "BigQuery",
                 "Relational Database Design",
                 "PostgreSQL / Supabase",
-                "Databricks",
                 "Apache Spark",
-                "Delta Lake",
                 "Matplotlib",
                 "Excel",
                 "Power BI (learning)",
@@ -182,7 +178,6 @@ const PortfolioDetails = () => {
               category: "Data Engineering & Modeling",
               skills: [
                 "ETL/ELT Pipelines",
-                "Medallion Architecture",
                 "Data Cleaning & Deduplication",
                 "REST APIs",
               ],
@@ -206,6 +201,10 @@ const PortfolioDetails = () => {
                 "Claude Code & Skills",
                 "Prompt Engineering",
               ],
+            },
+            {
+              category: "Studied in Coursework",
+              skills: ["Databricks", "Delta Lake", "Medallion Architecture"],
             },
           ].map(({ category, skills }) => (
             <div key={category} className="reveal">
